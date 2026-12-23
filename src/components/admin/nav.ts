@@ -10,6 +10,7 @@ import {
 	Shield,
 	Tags,
 	Truck,
+	UserPlus,
 	Users,
 } from "lucide-react";
 
@@ -17,6 +18,7 @@ export type ViewId =
 	| "dashboard"
 	| "pickups"
 	| "vendors"
+	| "applications"
 	| "scrap"
 	| "rates"
 	| "inventory"
@@ -43,6 +45,7 @@ export const navGroups: NavGroup[] = [
 		items: [
 			{ id: "pickups", label: "Live Pickups", icon: Truck },
 			{ id: "vendors", label: "Vendors", icon: Users },
+			{ id: "applications", label: "Vendor Applications", icon: UserPlus },
 		],
 	},
 	{
@@ -89,6 +92,11 @@ export const viewMeta: Record<ViewId, { title: string; subtitle: string; icon: R
 		title: "Vendor Management",
 		subtitle: "Performance, commissions, and operational controls.",
 		icon: HardHat,
+	},
+	applications: {
+		title: "Vendor Applications",
+		subtitle: "Review new vendor sign-ups and approve or reject them.",
+		icon: UserPlus,
 	},
 	scrap: {
 		title: "Scrap Catalog",

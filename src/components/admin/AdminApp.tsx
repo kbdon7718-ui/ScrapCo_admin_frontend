@@ -54,6 +54,7 @@ import AccessPage from "@/components/admin/pages/Access";
 import ScrapCatalogPage from "@/components/admin/pages/ScrapCatalog";
 import RatesPage from "@/components/admin/pages/Rates";
 import BlogPage, { type BlogPost as AdminBlogPost } from "@/components/admin/pages/Blog";
+import VendorApplicationsPage, { type VendorApplication } from "@/components/admin/pages/VendorApplications";
 
 type ApiStatus = "idle" | "loading" | "error";
 
@@ -172,6 +173,12 @@ export default function AdminApp() {
 	const [blogStatus, setBlogStatus] = useState<ApiStatus>("idle");
 	const [blogError, setBlogError] = useState<string>("");
 
+	const [applications, setApplications] = useState<VendorApplication[]>([]);
+	const [applicationCounts, setApplicationCounts] = useState<Partial<Record<"pending" | "approved" | "rejected", number>>>({});
+	const [applicationsEmailConfigured, setApplicationsEmailConfigured] = useState<boolean>(true);
+	const [applicationsStatus, setApplicationsStatus] = useState<ApiStatus>("idle");
+	const [applicationsError, setApplicationsError] = useState<string>("");
+
 	const permissions = useMemo(() => computePermissions(role, permissionOverrides), [role, permissionOverrides]);
 
 	const canView = useCallback(
@@ -180,6 +187,7 @@ export default function AdminApp() {
 				dashboard: "view_dashboard",
 				pickups: "view_pickups",
 				vendors: "view_vendors",
+				applications: "view_vendors",
 				scrap: "view_scrap_catalog",
 				rates: "view_rates",
 				inventory: "view_inventory",
@@ -198,7 +206,7 @@ export default function AdminApp() {
 			const stored = window.localStorage.getItem("scrapco_admin_view");
 			if (
 				stored &&
-				["dashboard", "pickups", "vendors", "scrap", "rates", "inventory", "payments", "reports", "blog", "access"].includes(stored)
+				["dashboard", "pickups", "vendors", "applications", "scrap", "rates", "inventory", "payments", "reports", "blog", "access"].includes(stored)
 			) {
 				setActiveView(stored as ViewId);
 			}
@@ -421,12 +429,63 @@ export default function AdminApp() {
 		}
 	}, [sessionToken]);
 
+	const refreshApplications = useCallback(async () => {
+		setApplicationsError("");
+		setApplicationsStatus("loading");
+		try {
+			const json = await apiFetch<{
+				applications?: VendorApplication[];
+				counts?: Partial<Record<"pending" | "approved" | "rejected", number>>;
+				emailConfigured?: boolean;
+			}>(sessionToken, "/api/admin/vendor-applications");
+			setApplications(json?.applications || []);
+			setApplicationCounts(json?.counts || {});
+			setApplicationsEmailConfigured(json?.emailConfigured !== false);
+			setApplicationsStatus("idle");
+		} catch (e) {
+			setApplicationsStatus("error");
+			setApplicationsError(e instanceof Error ? e.message : "Failed to load vendor applications");
+		}
+	}, [sessionToken]);
+
+	const onApproveApplication = useCallback(
+		async (id: string) => {
+			const json = await apiFetch<{ emailSent?: boolean }>(sessionToken, `/api/admin/vendor-applications/${encodeURIComponent(id)}/approve`, {
+				method: "POST",
+				body: "{}",
+			});
+			await refreshApplications();
+			return { emailSent: Boolean(json?.emailSent) };
+		},
+		[sessionToken, refreshApplications],
+	);
+
+	const onRejectApplication = useCallback(
+		async (id: string, reason: string) => {
+			const json = await apiFetch<{ emailSent?: boolean }>(sessionToken, `/api/admin/vendor-applications/${encodeURIComponent(id)}/reject`, {
+				method: "POST",
+				body: JSON.stringify({ reason }),
+			});
+			await refreshApplications();
+			return { emailSent: Boolean(json?.emailSent) };
+		},
+		[sessionToken, refreshApplications],
+	);
+
 	useEffect(() => {
 		if (!sessionToken) return;
 		if (!isAdmin) return;
 		if (!getApiBaseUrlOrNull()) return;
 		refreshScrapTypes();
 	}, [sessionToken, isAdmin, refreshScrapTypes]);
+
+	// Keep the "waiting applications" count fresh for the notification badge.
+	useEffect(() => {
+		if (!sessionToken || !isAdmin || previewMode || !getApiBaseUrlOrNull()) return;
+		refreshApplications();
+		const id = window.setInterval(refreshApplications, 60000);
+		return () => window.clearInterval(id);
+	}, [sessionToken, isAdmin, previewMode, refreshApplications]);
 
 	useEffect(() => {
 		if (!sessionToken) return;
@@ -457,8 +516,8 @@ export default function AdminApp() {
 	const notificationCount = useMemo(() => {
 		const pending = pickups.filter((p) => p.status === "Pending").length;
 		const payoutPending = payouts.filter((p) => p.status === "Pending").length;
-		return pending + payoutPending;
-	}, [pickups, payouts]);
+		return pending + payoutPending + (applicationCounts.pending || 0);
+	}, [pickups, payouts, applicationCounts.pending]);
 
 	const isUnlocked = Boolean(previewMode || isAdmin);
 
@@ -769,6 +828,20 @@ export default function AdminApp() {
 							await refreshVendors();
 							await refreshGodowns();
 						}}
+					/>
+				) : null}
+
+				{activeView === "applications" ? (
+					<VendorApplicationsPage
+						applications={applications}
+						counts={applicationCounts}
+						emailConfigured={applicationsEmailConfigured}
+						status={applicationsStatus}
+						error={applicationsError}
+						permissions={permissions}
+						onRefresh={refreshApplications}
+						onApprove={onApproveApplication}
+						onReject={onRejectApplication}
 					/>
 				) : null}
 
