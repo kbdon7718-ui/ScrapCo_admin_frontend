@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -123,8 +123,8 @@ export default function ScrapCatalogPage({
 						</div>
 					) : null}
 
-					<div className="mt-4 overflow-hidden rounded-xl border border-[hsl(var(--border))]">
-						<table className="min-w-full text-sm">
+					<div className="mt-4 overflow-x-auto rounded-xl border border-[hsl(var(--border))]">
+						<table className="w-full min-w-[560px] text-sm">
 							<thead className="bg-[hsl(var(--surface))]">
 								<tr className="border-b border-[hsl(var(--border))] text-left text-xs text-[hsl(var(--muted))]">
 									<th className="px-4 py-3">Name</th>
@@ -174,7 +174,7 @@ export default function ScrapCatalogPage({
 							<div className="flex items-start justify-between gap-3">
 								<div>
 									<div className="font-display text-sm font-semibold">{editing ? "Edit Scrap Type" : "Add Scrap Type"}</div>
-									<div className="text-xs text-[hsl(var(--muted))]">Catalog editor (mock)</div>
+									<div className="text-xs text-[hsl(var(--muted))]">Catalog editor</div>
 								</div>
 								<Button variant="ghost" onClick={() => setOpen(false)} aria-label="Close dialog">
 									<X size={18} />

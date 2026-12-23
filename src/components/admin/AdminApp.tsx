@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -19,19 +19,29 @@ import {
 	type Role,
 } from "@/lib/permissions";
 import {
-	mockActivityFeed,
 	mockCustomers,
-	mockInventory,
 	mockPickups,
 	mockPayouts,
-	mockPickupActivity,
-	mockRevenueTrend,
 	mockVendors,
 	type Pickup,
 	type Vendor,
 	type Payout,
 	type Customer,
+	type RevenuePoint,
+	type ActivityPoint,
+	type ActivityItem,
+	type InventorySnapshot,
 } from "@/lib/scrapco-data";
+
+const emptyRevenueTrend: RevenuePoint[] = [];
+const emptyPickupActivity: ActivityPoint[] = [];
+const emptyActivityFeed: ActivityItem[] = [];
+const emptyInventory: InventorySnapshot = {
+	asOf: new Date().toISOString(),
+	totalWeightKg: 0,
+	estimatedValueInr: 0,
+	byCategory: [],
+};
 import { viewMeta, navGroups, type ViewId } from "@/components/admin/nav";
 
 import DashboardPage from "@/components/admin/pages/Dashboard";
@@ -144,11 +154,11 @@ export default function AdminApp() {
 	const [role, setRole] = useState<Role>("super_admin");
 	const [permissionOverrides, setPermissionOverrides] = useState<Partial<PermissionMatrix>>({});
 
-	// Mock data state (mutable)
-	const [pickups, setPickups] = useState<Pickup[]>(() => mockPickups);
-	const [vendors, setVendors] = useState<Vendor[]>(() => mockVendors);
-	const [payouts, setPayouts] = useState<Payout[]>(() => mockPayouts);
-	const [customers, setCustomers] = useState<Customer[]>(() => mockCustomers);
+	// Data state (filled from API; mock only in Preview mode)
+	const [pickups, setPickups] = useState<Pickup[]>([]);
+	const [vendors, setVendors] = useState<Vendor[]>([]);
+	const [payouts, setPayouts] = useState<Payout[]>([]);
+	const [customers, setCustomers] = useState<Customer[]>([]);
 	const [godowns, setGodowns] = useState<Array<Record<string, unknown>>>(() => []);
 	const [users, setUsers] = useState<AdminUserRow[]>(() => []);
 	const [opsStatus, setOpsStatus] = useState<ApiStatus>("idle");
@@ -479,7 +489,7 @@ export default function AdminApp() {
 		const meta = viewMeta[activeView];
 		const Icon = meta.icon;
 		return (
-			<div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+			<div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
 				<div className="min-w-0">
 					<div className="flex items-center gap-2">
 						<div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--surface))] shadow-[var(--shadow-sm)]">
@@ -663,7 +673,7 @@ export default function AdminApp() {
 						<Button variant="primary" onClick={signIn} disabled={authStatus === "loading"}>
 							Sign in
 						</Button>
-						<div className="text-xs text-[hsl(var(--muted))]">This UI uses mock data after login.</div>
+						<div className="text-xs text-[hsl(var(--muted))]">Only staff accounts with admin role can access this panel.</div>
 					</CardContent>
 				</Card>
 			</div>
@@ -692,8 +702,8 @@ export default function AdminApp() {
 							</div>
 						) : null}
 						<div className="flex flex-wrap items-center gap-2">
-							<Button variant="primary" onClick={() => setPreviewMode(true)}>
-								Preview UI (mock)
+							<Button variant="primary" onClick={() => { setPickups(mockPickups); setVendors(mockVendors); setPayouts(mockPayouts); setCustomers(mockCustomers); setPreviewMode(true); }}>
+								Preview UI (sample data)
 							</Button>
 							<Button variant="ghost" onClick={signOut}>
 								Sign out
@@ -728,10 +738,10 @@ export default function AdminApp() {
 						pickups={pickups}
 						vendors={vendors}
 						payouts={payouts}
-						inventory={mockInventory}
-						revenueTrend={mockRevenueTrend}
-						pickupActivity={mockPickupActivity}
-						activityFeed={mockActivityFeed}
+						inventory={emptyInventory}
+						revenueTrend={emptyRevenueTrend}
+						pickupActivity={emptyPickupActivity}
+						activityFeed={emptyActivityFeed}
 					/>
 				) : null}
 
@@ -785,7 +795,7 @@ export default function AdminApp() {
 					/>
 				) : null}
 
-				{activeView === "inventory" ? <InventoryPage inventory={mockInventory} /> : null}
+				{activeView === "inventory" ? <InventoryPage inventory={emptyInventory} /> : null}
 
 				{activeView === "payments" ? (
 					<PaymentsPage
@@ -798,7 +808,7 @@ export default function AdminApp() {
 				) : null}
 
 				{activeView === "reports" ? (
-					<ReportsPage revenueTrend={mockRevenueTrend} inventory={mockInventory} vendors={vendors} pickups={pickups} />
+					<ReportsPage revenueTrend={emptyRevenueTrend} inventory={emptyInventory} vendors={vendors} pickups={pickups} />
 				) : null}
 
 				{activeView === "blog" ? (
@@ -848,7 +858,7 @@ export default function AdminApp() {
 							<div className="flex items-start justify-between gap-3">
 								<div>
 									<div className="font-display text-sm font-semibold">{openPickup.id}</div>
-									<div className="text-xs text-[hsl(var(--muted))]">Quick-view drawer (mock)</div>
+									<div className="text-xs text-[hsl(var(--muted))]">Quick-view drawer</div>
 								</div>
 								<Button variant="ghost" onClick={() => setOpenPickupId(null)} aria-label="Close quick view">
 									Close

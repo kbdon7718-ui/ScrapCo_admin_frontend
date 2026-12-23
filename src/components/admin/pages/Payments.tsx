@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useMemo, useState } from "react";
 
@@ -70,7 +70,7 @@ export default function PaymentsPage({
 							</select>
 						</div>
 
-						<div className="mt-4 overflow-hidden rounded-xl border border-[hsl(var(--border))]">
+						<div className="mt-4 overflow-x-auto rounded-xl border border-[hsl(var(--border))]"><div className="min-w-[600px]">
 							<table className="min-w-full text-sm">
 								<thead className="bg-[hsl(var(--surface))]">
 									<tr className="border-b border-[hsl(var(--border))] text-left text-xs text-[hsl(var(--muted))]">
@@ -127,6 +127,7 @@ export default function PaymentsPage({
 								</tbody>
 							</table>
 						</div>
+						</div>
 					</CardContent>
 				</Card>
 
@@ -135,7 +136,7 @@ export default function PaymentsPage({
 						<CardTitle>Commission Tracker</CardTitle>
 					</CardHeader>
 					<CardContent>
-						<div className="text-xs text-[hsl(var(--muted))]">Platform earnings (mock)</div>
+						<div className="text-xs text-[hsl(var(--muted))]">Platform earnings from completed pickups</div>
 						<div className="mt-2 font-display text-3xl font-semibold tracking-tight">{formatCurrencyInr(Math.round(totalCommission))}</div>
 						<div className="mt-4 text-sm text-[hsl(var(--muted))]">Use Access Control to simulate role-based visibility.</div>
 					</CardContent>

@@ -125,19 +125,21 @@ export default function BlogPage({
 		resetDraft(null);
 	}
 
-	async function onSave() {
+	async function onSaveDraft() {
+		await saveWithPublished(false);
+	}
+
+	async function onPublish() {
+		await saveWithPublished(true);
+	}
+
+	async function saveWithPublished(publish: boolean) {
 		if (!canEdit) return;
 		setSaveError("");
 		const t = title.trim();
-		if (!t) {
-			setSaveError("Title is required");
-			return;
-		}
+		if (!t) { setSaveError("Title is required"); return; }
 		const s = normalizeSlug(slug || t);
-		if (!s) {
-			setSaveError("Slug is required");
-			return;
-		}
+		if (!s) { setSaveError("Slug is required"); return; }
 
 		setSaving(true);
 		try {
@@ -148,8 +150,9 @@ export default function BlogPage({
 					excerpt: excerpt.trim() ? excerpt.trim() : null,
 					featured_image: featuredImage.trim() ? featuredImage.trim() : null,
 					content,
-					is_published: isPublished,
+					is_published: publish,
 				});
+				setIsPublished(publish);
 			} else {
 				const created = await onCreatePost({
 					title: t,
@@ -157,9 +160,12 @@ export default function BlogPage({
 					excerpt: excerpt.trim() ? excerpt.trim() : null,
 					featured_image: featuredImage.trim() ? featuredImage.trim() : null,
 					content,
-					is_published: isPublished,
+					is_published: publish,
 				});
-				if (created?.id) setSelectedId(created.id);
+				if (created?.id) {
+					setSelectedId(created.id);
+					setIsPublished(publish);
+				}
 			}
 		} catch (e) {
 			setSaveError(e instanceof Error ? e.message : "Save failed");
@@ -305,24 +311,28 @@ export default function BlogPage({
 						/>
 					</div>
 
-					<div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-						<label className="flex items-center gap-2 text-sm">
-							<input
-								type="checkbox"
-								checked={isPublished}
-								onChange={(e) => setIsPublished(e.target.checked)}
-								disabled={!canEdit}
-								className="h-4 w-4"
-							/>
-							<span>Published</span>
-						</label>
+					<div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+						<div className="flex items-center gap-2">
+							{isPublished && selectedId ? (
+								<span className="rounded-full bg-[hsl(var(--primary)/0.12)] px-3 py-1 text-xs font-semibold text-[hsl(var(--primary))]">
+									● Published
+								</span>
+							) : (
+								<span className="rounded-full bg-[hsl(var(--warn)/0.12)] px-3 py-1 text-xs font-semibold text-[hsl(var(--warn))]">
+									● Draft
+								</span>
+							)}
+						</div>
 
 						<div className="flex items-center gap-2">
 							<Button variant="ghost" onClick={() => resetDraft(selected)} disabled={saving}>
 								Reset
 							</Button>
-							<Button variant="primary" onClick={onSave} disabled={!canEdit || saving}>
-								{saving ? "Saving…" : "Save"}
+							<Button variant="ghost" onClick={onSaveDraft} disabled={!canEdit || saving}>
+								{saving ? "Saving…" : "Save Draft"}
+							</Button>
+							<Button variant="primary" onClick={onPublish} disabled={!canEdit || saving}>
+								{saving ? "Publishing…" : isPublished && selectedId ? "Update & Publish" : "Save & Publish"}
 							</Button>
 						</div>
 					</div>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -52,7 +52,7 @@ function SidebarContent({
 				</div>
 			</div>
 
-			<nav className="flex-1 space-y-5 px-3 pb-4">
+			<nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
 				{groups.map((g) => {
 					const visibleItems = g.items.filter((it) => canView(it.id));
 					if (visibleItems.length === 0) return null;
@@ -129,7 +129,7 @@ export default function AdminShell(props: Props) {
 	const sidebarWidth = useMemo(() => (sidebarCollapsed ? "w-[74px]" : "w-[280px]"), [sidebarCollapsed]);
 
 	return (
-		<div className="bg-grid relative min-h-screen">
+		<div className="bg-grid relative min-h-screen overflow-x-hidden">
 			<div className="relative z-10 flex min-h-screen">
 				{/* Desktop sidebar */}
 				<div
@@ -166,7 +166,7 @@ export default function AdminShell(props: Props) {
 								animate={{ x: 0 }}
 								exit={{ x: -320 }}
 								transition={{ type: "spring", damping: 28, stiffness: 260 }}
-								className="absolute inset-y-0 left-0 w-[300px] border-r border-[hsl(var(--border))] bg-[hsl(var(--surface))]"
+								className="absolute inset-y-0 left-0 w-[85vw] max-w-[300px] border-r border-[hsl(var(--border))] bg-[hsl(var(--surface))]"
 							>
 								<SidebarContent
 									brand={brand}
@@ -187,10 +187,10 @@ export default function AdminShell(props: Props) {
 				<div className="flex min-w-0 flex-1 flex-col">
 					{/* Topbar */}
 					<div className="sticky top-0 z-30 border-b border-[hsl(var(--border))] bg-[hsl(var(--surface))]/70 backdrop-blur">
-						<div className="mx-auto flex max-w-[1400px] items-center gap-3 px-4 py-3">
+						<div className="mx-auto flex max-w-[1400px] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4 sm:py-3">
 							<Button
 								variant="ghost"
-								className="xl:hidden"
+								className="xl:hidden shrink-0"
 								onClick={() => onSetMobileOpen(true)}
 								aria-label="Open navigation"
 								title="Open navigation"
@@ -208,16 +208,16 @@ export default function AdminShell(props: Props) {
 									onKeyDown={(e) => {
 										if (e.key === "Enter") onSearchSubmit();
 									}}
-									placeholder="Search pickup ID or vendor…"
+									placeholder="Search…"
 									className="w-full rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--surface))] py-2 pl-9 pr-3 text-sm shadow-[var(--shadow-sm)] outline-none placeholder:text-[hsl(var(--muted))] focus:border-[hsl(var(--secondary)/0.45)]"
 								/>
 							</div>
 
-							<div className="flex items-center gap-2">
+							<div className="flex shrink-0 items-center gap-2">
 								{notificationCount > 0 ? (
 									<div className="hidden items-center gap-2 rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--surface))] px-3 py-2 text-sm text-[hsl(var(--muted))] shadow-[var(--shadow-sm)] sm:flex">
 										<span className="h-2 w-2 rounded-full bg-[hsl(var(--warn))]" />
-										<span>Alerts</span>
+										<span className="hidden md:inline">Alerts</span>
 										<span className="rounded-full bg-[hsl(var(--surface-2))] px-2 py-0.5 text-xs text-[hsl(var(--text))]">
 											{notificationCount}
 										</span>
@@ -229,10 +229,10 @@ export default function AdminShell(props: Props) {
 					</div>
 
 					{/* Page header */}
-					<div className="mx-auto w-full max-w-[1400px] px-4 pt-6">{header}</div>
+					<div className="mx-auto w-full max-w-[1400px] px-3 pt-4 sm:px-4 sm:pt-6">{header}</div>
 
 					{/* Page content */}
-					<div className="mx-auto w-full max-w-[1400px] flex-1 px-4 pb-10 pt-4">
+					<div className="mx-auto w-full max-w-[1400px] flex-1 px-3 pb-10 pt-4 sm:px-4">
 						<AnimatePresence mode="wait">
 							<motion.div
 								key={activeView}

@@ -1,17 +1,14 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/admin/ui/Card";
-import Badge from "@/components/admin/ui/Badge";
 import { formatCurrencyInr, formatKg, formatDateTime } from "@/lib/format";
 import type { InventorySnapshot } from "@/lib/scrapco-data";
 
 export default function InventoryPage({ inventory }: { inventory: InventorySnapshot }) {
-	const incoming = 860;
-	const outgoing = 640;
-	const net = incoming - outgoing;
+	const hasData = inventory.totalWeightKg > 0 || inventory.byCategory.length > 0;
 
 	return (
 		<div className="space-y-4">
@@ -28,7 +25,7 @@ export default function InventoryPage({ inventory }: { inventory: InventorySnaps
 				<Card>
 					<CardHeader>
 						<CardTitle>Estimated Stock Value</CardTitle>
-						<CardDescription>Mock valuation model</CardDescription>
+						<CardDescription>Based on current rates</CardDescription>
 					</CardHeader>
 					<CardContent>
 						<div className="font-display text-2xl font-semibold tracking-tight">{formatCurrencyInr(inventory.estimatedValueInr)}</div>
@@ -37,23 +34,10 @@ export default function InventoryPage({ inventory }: { inventory: InventorySnaps
 				<Card>
 					<CardHeader>
 						<CardTitle>Net Change</CardTitle>
-						<CardDescription>Incoming vs outgoing (mock)</CardDescription>
+						<CardDescription>Incoming vs outgoing</CardDescription>
 					</CardHeader>
 					<CardContent>
-						<div className="flex items-center justify-between">
-							<div>
-								<div className="text-xs text-[hsl(var(--muted))]">Incoming</div>
-								<div className="font-display text-lg font-semibold">{formatKg(incoming)}</div>
-							</div>
-							<div>
-								<div className="text-xs text-[hsl(var(--muted))]">Outgoing</div>
-								<div className="font-display text-lg font-semibold">{formatKg(outgoing)}</div>
-							</div>
-							<div>
-								<div className="text-xs text-[hsl(var(--muted))]">Net</div>
-								<div className="mt-1">{net >= 0 ? <Badge tone="green">+{formatKg(net)}</Badge> : <Badge tone="red">{formatKg(net)}</Badge>}</div>
-							</div>
-						</div>
+						<div className="text-sm text-[hsl(var(--muted))]">No stock movement recorded yet.</div>
 					</CardContent>
 				</Card>
 			</div>
@@ -64,7 +48,12 @@ export default function InventoryPage({ inventory }: { inventory: InventorySnaps
 					<CardDescription>Breakdown by category</CardDescription>
 				</CardHeader>
 				<CardContent>
-					<div className="h-[320px]">
+					{!hasData ? (
+						<div className="flex h-[220px] items-center justify-center rounded-xl border border-dashed border-[hsl(var(--border))] text-sm text-[hsl(var(--muted))]">
+							No inventory data yet
+						</div>
+					) : (
+					<div className="h-[260px] sm:h-[320px]">
 						<ResponsiveContainer width="100%" height="100%">
 							<BarChart data={inventory.byCategory.map((x) => ({ category: x.category, weightKg: x.weightKg }))} margin={{ left: 10, right: 12, top: 10, bottom: 0 }}>
 								<CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" />
@@ -83,6 +72,7 @@ export default function InventoryPage({ inventory }: { inventory: InventorySnaps
 							</BarChart>
 						</ResponsiveContainer>
 					</div>
+					)}
 				</CardContent>
 			</Card>
 		</div>

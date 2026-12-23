@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -66,9 +66,8 @@ export default function VendorsPage({
 						/>
 					</div>
 
-					<div className="mt-4 overflow-hidden rounded-xl border border-[hsl(var(--border))]">
-						<div className="max-h-[560px] overflow-auto">
-							<table className="min-w-full text-sm">
+					<div className="mt-4 overflow-x-auto rounded-xl border border-[hsl(var(--border))]"><div className="max-h-[560px] min-w-[700px] overflow-auto">
+							<table className="w-full min-w-[560px] text-sm">
 								<thead className="sticky top-0 bg-[hsl(var(--surface))]">
 									<tr className="border-b border-[hsl(var(--border))] text-left text-xs text-[hsl(var(--muted))]">
 										<th className="px-4 py-3">Vendor</th>
@@ -160,9 +159,9 @@ export default function VendorsPage({
 					) : null}
 				</CardHeader>
 				<CardContent>
-					<div className="overflow-hidden rounded-xl border border-[hsl(var(--border))]">
+					<div className="overflow-x-auto rounded-xl border border-[hsl(var(--border))]">
 						<div className="max-h-[360px] overflow-auto">
-							<table className="min-w-full text-sm">
+							<table className="w-full min-w-[560px] text-sm">
 								<thead className="sticky top-0 bg-[hsl(var(--surface))]">
 									<tr className="border-b border-[hsl(var(--border))] text-left text-xs text-[hsl(var(--muted))]">
 										<th className="px-4 py-3">Row</th>
@@ -255,7 +254,7 @@ export default function VendorsPage({
 							className="absolute left-1/2 top-1/2 w-[92vw] max-w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--surface))] p-5 shadow-[var(--shadow-xl)]"
 						>
 							<div className="font-display text-sm font-semibold">Change Commission</div>
-							<div className="mt-1 text-xs text-[hsl(var(--muted))]">Mock UI — updates local state only.</div>
+							<div className="mt-1 text-xs text-[hsl(var(--muted))]">Updates this session only.</div>
 
 							<div className="mt-4">
 								<label className="text-xs text-[hsl(var(--muted))]">Commission %</label>

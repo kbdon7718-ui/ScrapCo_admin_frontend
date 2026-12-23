@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useMemo } from "react";
 import {
@@ -78,7 +78,7 @@ export default function DashboardPage({
 
 	return (
 		<div className="space-y-6">
-			<div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+			<div className="grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-3">
 				{kpis.map((k) => (
 					<Card key={k.label} className="relative overflow-hidden">
 						<div
@@ -99,7 +99,7 @@ export default function DashboardPage({
 							<CardDescription>{k.hint}</CardDescription>
 						</CardHeader>
 						<CardContent>
-							<div className="font-display text-2xl font-semibold tracking-tight">{k.value}</div>
+							<div className="font-display break-words text-lg font-semibold tracking-tight sm:text-2xl">{k.value}</div>
 						</CardContent>
 					</Card>
 				))}
@@ -109,61 +109,73 @@ export default function DashboardPage({
 				<Card>
 					<CardHeader>
 						<CardTitle>Revenue Trend</CardTitle>
-						<CardDescription>Daily revenue (mock)</CardDescription>
+						<CardDescription>Daily revenue from completed pickups</CardDescription>
 					</CardHeader>
 					<CardContent>
-						<div className="h-[280px]">
-							<ResponsiveContainer width="100%" height="100%">
-								<AreaChart data={revenueTrend} margin={{ left: 8, right: 12, top: 10, bottom: 0 }}>
-									<defs>
-										<linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-											<stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.35} />
-											<stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0.05} />
-										</linearGradient>
-									</defs>
-									<CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" />
-									<XAxis dataKey="day" tick={{ fill: "hsl(var(--muted))", fontSize: 12 }} axisLine={false} tickLine={false} />
-									<YAxis tick={{ fill: "hsl(var(--muted))", fontSize: 12 }} axisLine={false} tickLine={false} />
-									<Tooltip
-										contentStyle={{
-											background: "hsl(var(--surface))",
-											border: "1px solid hsl(var(--border))",
-											borderRadius: 12,
-											boxShadow: "var(--shadow-md)",
-										}}
-										formatter={(v) => formatCurrencyInr(Number(v))}
-									/>
-									<Area type="monotone" dataKey="revenueInr" stroke="hsl(var(--primary))" fill="url(#rev)" strokeWidth={2} />
-								</AreaChart>
-							</ResponsiveContainer>
-						</div>
+						{revenueTrend.length === 0 ? (
+							<div className="flex h-[280px] items-center justify-center rounded-xl border border-dashed border-[hsl(var(--border))] text-sm text-[hsl(var(--muted))]">
+								No revenue data yet
+							</div>
+						) : (
+							<div className="h-[280px]">
+								<ResponsiveContainer width="100%" height="100%">
+									<AreaChart data={revenueTrend} margin={{ left: 8, right: 12, top: 10, bottom: 0 }}>
+										<defs>
+											<linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
+												<stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.35} />
+												<stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0.05} />
+											</linearGradient>
+										</defs>
+										<CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" />
+										<XAxis dataKey="day" tick={{ fill: "hsl(var(--muted))", fontSize: 12 }} axisLine={false} tickLine={false} />
+										<YAxis tick={{ fill: "hsl(var(--muted))", fontSize: 12 }} axisLine={false} tickLine={false} />
+										<Tooltip
+											contentStyle={{
+												background: "hsl(var(--surface))",
+												border: "1px solid hsl(var(--border))",
+												borderRadius: 12,
+												boxShadow: "var(--shadow-md)",
+											}}
+											formatter={(v) => formatCurrencyInr(Number(v))}
+										/>
+										<Area type="monotone" dataKey="revenueInr" stroke="hsl(var(--primary))" fill="url(#rev)" strokeWidth={2} />
+									</AreaChart>
+								</ResponsiveContainer>
+							</div>
+						)}
 					</CardContent>
 				</Card>
 
 				<Card>
 					<CardHeader>
 						<CardTitle>Pickup Activity</CardTitle>
-						<CardDescription>Daily pickup volume (mock)</CardDescription>
+						<CardDescription>Daily pickup volume</CardDescription>
 					</CardHeader>
 					<CardContent>
-						<div className="h-[280px]">
-							<ResponsiveContainer width="100%" height="100%">
-								<BarChart data={pickupActivity} margin={{ left: 8, right: 12, top: 10, bottom: 0 }}>
-									<CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" />
-									<XAxis dataKey="day" tick={{ fill: "hsl(var(--muted))", fontSize: 12 }} axisLine={false} tickLine={false} />
-									<YAxis tick={{ fill: "hsl(var(--muted))", fontSize: 12 }} axisLine={false} tickLine={false} />
-									<Tooltip
-										contentStyle={{
-											background: "hsl(var(--surface))",
-											border: "1px solid hsl(var(--border))",
-											borderRadius: 12,
-											boxShadow: "var(--shadow-md)",
-										}}
-									/>
-									<Bar dataKey="pickups" fill="hsl(var(--secondary))" radius={[10, 10, 4, 4]} />
-								</BarChart>
-							</ResponsiveContainer>
-						</div>
+						{pickupActivity.length === 0 ? (
+							<div className="flex h-[280px] items-center justify-center rounded-xl border border-dashed border-[hsl(var(--border))] text-sm text-[hsl(var(--muted))]">
+								No pickup activity yet
+							</div>
+						) : (
+							<div className="h-[280px]">
+								<ResponsiveContainer width="100%" height="100%">
+									<BarChart data={pickupActivity} margin={{ left: 8, right: 12, top: 10, bottom: 0 }}>
+										<CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" />
+										<XAxis dataKey="day" tick={{ fill: "hsl(var(--muted))", fontSize: 12 }} axisLine={false} tickLine={false} />
+										<YAxis tick={{ fill: "hsl(var(--muted))", fontSize: 12 }} axisLine={false} tickLine={false} />
+										<Tooltip
+											contentStyle={{
+												background: "hsl(var(--surface))",
+												border: "1px solid hsl(var(--border))",
+												borderRadius: 12,
+												boxShadow: "var(--shadow-md)",
+											}}
+										/>
+										<Bar dataKey="pickups" fill="hsl(var(--secondary))" radius={[10, 10, 4, 4]} />
+									</BarChart>
+								</ResponsiveContainer>
+							</div>
+						)}
 					</CardContent>
 				</Card>
 			</div>

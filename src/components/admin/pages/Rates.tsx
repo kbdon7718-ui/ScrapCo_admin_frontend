@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -110,8 +110,8 @@ export default function RatesPage({
 						</div>
 					) : null}
 
-					<div className="mt-4 overflow-hidden rounded-xl border border-[hsl(var(--border))]">
-						<table className="min-w-full text-sm">
+					<div className="mt-4 overflow-x-auto rounded-xl border border-[hsl(var(--border))]">
+						<table className="w-full min-w-[560px] text-sm">
 							<thead className="bg-[hsl(var(--surface))]">
 								<tr className="border-b border-[hsl(var(--border))] text-left text-xs text-[hsl(var(--muted))]">
 									<th className="px-4 py-3">Material</th>

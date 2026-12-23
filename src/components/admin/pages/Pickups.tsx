@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useMemo, useState } from "react";
 import { ChevronRight, Eye, RefreshCw } from "lucide-react";
@@ -85,8 +85,7 @@ export default function PickupsPage({
 						</select>
 					</div>
 
-					<div className="mt-4 overflow-hidden rounded-xl border border-[hsl(var(--border))]">
-						<div className="max-h-[520px] overflow-auto">
+					<div className="mt-4 overflow-x-auto rounded-xl border border-[hsl(var(--border))]"><div className="max-h-[520px] min-w-[700px] overflow-auto">
 							<table className="min-w-full text-sm">
 								<thead className="sticky top-0 bg-[hsl(var(--surface))]">
 									<tr className="border-b border-[hsl(var(--border))] text-left text-xs text-[hsl(var(--muted))]">
@@ -146,8 +145,8 @@ export default function PickupsPage({
 																const next = vendors.find((x) => !x.isSuspended && x.id !== p.vendorId) || null;
 																onUpdatePickup(p.id, { vendorId: next?.id ?? null, status: next ? "Assigned" : "Pending" });
 															}}
-															aria-label="Reassign pickup (mock)"
-															title={can(permissions, "reassign_pickups") ? "Reassign (mock)" : "No permission"}
+															aria-label="Reassign pickup"
+															title={can(permissions, "reassign_pickups") ? "Reassign" : "No permission"}
 														>
 															<RefreshCw size={14} />
 															Reassign

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useMemo } from "react";
 
@@ -73,9 +73,9 @@ export default function AccessPage({
 							{error}
 						</div>
 					) : null}
-					<div className="overflow-hidden rounded-xl border border-[hsl(var(--border))]">
+					<div className="overflow-x-auto rounded-xl border border-[hsl(var(--border))]">
 						<div className="max-h-[420px] overflow-auto">
-							<table className="min-w-full text-sm">
+							<table className="w-full min-w-[560px] text-sm">
 								<thead className="sticky top-0 bg-[hsl(var(--surface))]">
 									<tr className="border-b border-[hsl(var(--border))] text-left text-xs text-[hsl(var(--muted))]">
 										<th className="px-4 py-3">User</th>
@@ -147,11 +147,11 @@ export default function AccessPage({
 			<Card>
 				<CardHeader>
 					<CardTitle>Permission Matrix</CardTitle>
-					<CardDescription>Mock UI permissions — no backend enforcement here</CardDescription>
+					<CardDescription>UI-level permissions for this session</CardDescription>
 				</CardHeader>
 				<CardContent>
-					<div className="overflow-hidden rounded-xl border border-[hsl(var(--border))]">
-						<table className="min-w-full text-sm">
+					<div className="overflow-x-auto rounded-xl border border-[hsl(var(--border))]">
+						<table className="w-full min-w-[560px] text-sm">
 							<thead className="bg-[hsl(var(--surface))]">
 								<tr className="border-b border-[hsl(var(--border))] text-left text-xs text-[hsl(var(--muted))]">
 									<th className="px-4 py-3">Permission</th>
